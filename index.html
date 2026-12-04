@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Anna's Training</title>
+
+  <!-- Configuración nativa Apple iOS PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Anna's Training" />
+  <meta name="theme-color" content="#56C596" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./public/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./public/icons/icon-192.png" />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Header estilo iOS -->
+    <header class="app-header">
+      <div class="brand-row">
+        <img src="./public/icons/apple-touch-icon.png" alt="Anna's Training" class="brand-logo" />
+        <div>
+          <div id="header-date" class="brand-greeting">Hoy</div>
+          <h1 class="brand-title">Anna's Training</h1>
+        </div>
+      </div>
+      <div id="safety-pill" class="safety-pill">
+        <span class="safety-dot"></span>
+        <span>Codo protegido</span>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="app-main">
+      <!-- TAB 1: HOY (ULTRA-LIMPIO, KEEP IT SIMPLE) -->
+      <section id="tab-today" class="tab-view active">
+        <!-- Barra superior de comandos rápidos: Spotify redondo + Completar/Recuperar -->
+        <div id="today-command-bar" class="command-bar"></div>
+
+        <!-- Bloque 1: Fuerza estática -->
+        <div id="block-1-card" class="card card-compact"></div>
+
+        <!-- Bloque 2: Cardio (Vídeo HIIT o Correr) -->
+        <div id="block-2-card" class="card card-compact"></div>
+
+        <!-- Bloque 3: Movilidad y estiramientos -->
+        <div id="block-3-card" class="card card-compact"></div>
+      </section>
+
+      <!-- TAB 2: PROGRESO (ESTADÍSTICAS + CALENDARIO MENSUAL) -->
+      <section id="tab-progress" class="tab-view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="stat-week-count" class="stat-value">0/3</div>
+            <div class="stat-label">Esta semana</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-streak-count" class="stat-value">0</div>
+            <div class="stat-label">Racha 🔥</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-total-count" class="stat-value">0</div>
+            <div class="stat-label">Totales</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Calendario mensual</div>
+          <div class="cal-header">
+            <button id="cal-prev" class="cal-nav-btn" aria-label="Mes anterior">‹</button>
+            <div id="cal-month-title" class="cal-month-title">Diciembre 2026</div>
+            <button id="cal-next" class="cal-nav-btn" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="cal-weekdays">
+            <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <div class="cal-legend">
+            <span><i class="leg-dot" style="background:var(--mint-500);"></i> Hecho</span>
+            <span><i class="leg-dot" style="background:var(--mint-50);border:1.5px solid var(--mint-400);"></i> Planificado</span>
+            <span><i class="leg-dot" style="background:var(--amber-50);border:1.5px dashed #E2B354;"></i> Pendiente/Saltado</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">Historial reciente</div>
+          <h2 class="card-title">Sesiones completadas</h2>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AJUSTES (PLAN Y AVISOS + MIS MEDIDAS CON SILUETA) -->
+      <section id="tab-settings" class="tab-view">
+        <div class="segmented" id="settings-subtabs">
+          <button class="segmented-btn active" data-sub="plan">Plan y Avisos</button>
+          <button class="segmented-btn" data-sub="medidas">Mis Medidas</button>
+        </div>
+
+        <!-- SUB-PANEL 1: PLAN, HORARIOS, MATERIAL Y AVISOS -->
+        <div id="sub-plan" class="sub-panel active">
+          <div class="card">
+            <div class="section-label">Días y horarios</div>
+            <h2 class="card-title">¿Qué días y a qué hora entrenas?</h2>
+            <p id="days-count-label" class="card-subtitle">3 días por semana</p>
+            <div id="days-selector" class="days-selector"></div>
+            <div id="schedule-times-list" class="schedule-times-list"></div>
+          </div>
+
+          <div class="card card-mint">
+            <div class="section-label">Avisos en tu iPhone</div>
+            <h2 class="card-title" style="font-size:17px;">Recordatorios automáticos</h2>
+            <p class="card-subtitle" style="margin-bottom:12px;">
+              Añade tus días y horas exactas al Calendario del iPhone para que te avise <strong>15 minutos antes</strong> de cada entreno.
+            </p>
+            <button id="btn-export-ics" class="btn-primary">
+              🔔 Activar avisos en el iPhone (.ics)
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Mesociclo actual (4 semanas)</div>
+            <h2 class="card-title" style="font-size:17px;">Control de fase semanal</h2>
+            <p id="settings-meso-label" class="card-subtitle" style="margin-bottom:10px;">Ciclo 1 · Semana 1 de 4</p>
+            <div class="meso-steps" id="settings-meso-switcher"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">Música</div>
+            <h2 class="card-title" style="font-size:17px;">Tu playlist de Spotify</h2>
+            <p class="card-subtitle" style="margin-bottom:10px;">Pega el enlace de tu playlist favorita para abrirla en 1 toque.</p>
+            <input id="input-spotify-url" type="url" class="ios-text-input" placeholder="https://open.spotify.com/playlist/..." />
+          </div>
+
+          <div class="card">
+            <div class="section-label">Material disponible</div>
+            <h2 class="card-title">¿Qué tienes en casa?</h2>
+            <p class="card-subtitle">Adaptamos automáticamente tus vídeos a tu material.</p>
+            <div id="equip-grid" class="equip-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="ios-switch-row">
+              <div>
+                <div class="section-label">Salud y seguridad</div>
+                <h2 class="card-title" style="font-size:17px;">Codo protegido</h2>
+                <p class="card-subtitle">Evita planchas y muestra avisos para proteger tu codo derecho.</p>
+              </div>
+              <label class="ios-switch">
+                <input id="toggle-elbow" type="checkbox" checked />
+                <span class="ios-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PANEL 2: MIS MEDIDAS (SILUETA HUMANA + RULETA GIGANTE iOS) -->
+        <div id="sub-medidas" class="sub-panel">
+          <div class="card">
+            <div class="section-label">Seguimiento corporal</div>
+            <h2 class="card-title">Peso, % Grasa y Perímetros</h2>
+            <p id="measures-updated" class="card-subtitle" style="margin-bottom:14px;">Toca cualquier zona para ajustar con la ruleta.</p>
+
+            <div class="measures-top-grid">
+              <button type="button" class="measure-tile" data-measure="peso_kg">
+                <span>Peso corporal</span>
+                <strong id="val-peso_kg">— kg</strong>
+              </button>
+              <button type="button" class="measure-tile" data-measure="grasa_pct">
+                <span>% Grasa corporal</span>
+                <strong id="val-grasa_pct">— %</strong>
+              </button>
+            </div>
+
+            <div class="silhouette-stage">
+              <svg class="body-svg" viewBox="0 0 200 320" fill="none" aria-hidden="true">
+                <!-- Cabeza -->
+                <circle cx="100" cy="36" r="20" stroke="#B7CEC3" stroke-width="2.2" fill="#F4FAF7"/>
+                <!-- Silueta estilizada -->
+                <path d="M91 56 L91 69 C76 73 62 84 58 103 L47 169 C45 177 53 181 58 173 L70 123 L74 148 C68 162 66 176 68 192 L66 294 C66 304 80 304 84 294 L95 208 L105 208 L116 294 C120 304 134 304 134 294 L132 192 C134 176 132 162 126 148 L130 123 L142 173 C147 181 155 177 153 169 L142 103 C138 84 124 73 109 69 L109 56" stroke="#B7CEC3" stroke-width="2.2" stroke-linejoin="round" fill="#F4FAF7"/>
+                <!-- Guías de medición verde menta -->
+                <line x1="88" y1="63" x2="112" y2="63" stroke="#3EB483" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+                <line x1="70" y1="106" x2="130" y2="106" stroke="#3EB483" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+                <line x1="74" y1="142" x2="126" y2="142" stroke="#3EB483" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+                <line x1="68" y1="176" x2="132" y2="176" stroke="#3EB483" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+                <line x1="136" y1="126" x2="152" y2="122" stroke="#3EB483" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+                <line x1="106" y1="224" x2="134" y2="224" stroke="#3EB483" stroke-width="1.5" stroke-dasharray="2.5 2.5"/>
+              </svg>
+
+              <button type="button" class="body-pin" style="top:9%; left:1%;" data-measure="cuello_cm">
+                <span>Cuello</span><strong id="val-cuello_cm">—</strong>
+              </button>
+              <button type="button" class="body-pin" style="top:28%; left:1%;" data-measure="pecho_cm">
+                <span>Pecho</span><strong id="val-pecho_cm">—</strong>
+              </button>
+              <button type="button" class="body-pin" style="top:46%; left:1%;" data-measure="cintura_cm">
+                <span>Cintura</span><strong id="val-cintura_cm">—</strong>
+              </button>
+              <button type="button" class="body-pin" style="top:65%; left:1%;" data-measure="cadera_cm">
+                <span>Cadera</span><strong id="val-cadera_cm">—</strong>
+              </button>
+              <button type="button" class="body-pin right" style="top:31%; right:1%;" data-measure="brazo_cm">
+                <span>Brazo</span><strong id="val-brazo_cm">—</strong>
+              </button>
+              <button type="button" class="body-pin right" style="top:65%; right:1%;" data-measure="muslo_cm">
+                <span>Muslo</span><strong id="val-muslo_cm">—</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL FLOTANTE: TIRÓN DE OREJAS DINÁMICO (se cierra y desaparece) -->
+    <div class="wheel-backdrop" id="nudgeModal">
+      <div class="wheel-card nudge-modal-card" role="dialog" aria-modal="true">
+        <div style="font-size:38px;margin-bottom:6px;">👀</div>
+        <h3 id="nudgeModalTitle" style="margin:0 0 6px;font-size:20px;font-weight:800;">¡Eh Anna, tirón de orejas!</h3>
+        <p id="nudgeModalText" class="card-subtitle" style="margin-bottom:18px;font-size:14.5px;"></p>
+        <button type="button" class="btn-primary" id="btnCloseNudge">¡Vamos a por ello! 💪</button>
+      </div>
+    </div>
+
+    <!-- MODAL FLOTANTE: RULETA GIGANTE APPLE iOS -->
+    <div class="wheel-backdrop" id="wheelModal">
+      <div class="wheel-card" role="dialog" aria-modal="true">
+        <div class="wheel-head">
+          <div>
+            <h3 id="wheelTitle">Peso corporal</h3>
+            <p>Desliza las ruletas para ajustar</p>
+          </div>
+          <button class="icon-close" id="closeWheelModal" type="button" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="wheel-live-readout" id="wheelReadout">54,0 kg</div>
+
+        <div class="wheel-stage">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-col" id="wheelColA"></div>
+          <span class="wheel-sep">,</span>
+          <div class="wheel-col" id="wheelColB"></div>
+          <span class="wheel-unit" id="wheelUnit">kg</span>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnSaveWheel">Guardar medida</button>
+      </div>
+    </div>
+
+    <!-- Tab Bar inferior estilo iOS -->
+    <nav class="tab-bar" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <span>Hoy</span>
+      </button>
+      <button class="tab-btn" data-tab="progress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="4"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        <span>Progreso</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

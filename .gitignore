@@ -1,0 +1,12 @@
+# Diario privado del proyecto (nunca subir a Git)
+BITACORA.md
+
+# Dependencias y build
+node_modules/
+dist/
+.env
+.env.local
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
